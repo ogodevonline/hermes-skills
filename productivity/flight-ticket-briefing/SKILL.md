@@ -1,6 +1,6 @@
 ---
 name: flight-ticket-briefing
-description: Use when билет в почте, рейс, встреча, даты выездов/ВНЖ.
+description: Use when билет в почте, рейс, багаж, встреча, ВНЖ.
 ---
 
 # Flight ticket briefing
@@ -13,6 +13,8 @@ Class: someone (Василий or a relative/близкий) flies; find the tic
    - Search `in:anywhere` from the start — agency/airline mail often sits in SPAM.
    - Query by passenger name (Latin + Cyrillic + nickname), by city/IATA (`Nukus OR Нукус OR NCU`) and by sender (`from:onetwotrip`, aviasales, airline).
    - Agency reminder mails ("ваш скорый перелёт") point to the order; then open the order mail itself.
+   - Also search the agencies he actually uses: `from:tutu.ru OR from:onetwotrip.com` plus flight no./PNR/order no. once known. Newsletters from the same senders flood results, so read subjects for «Маршрутные квитанции», «заказ №», «бронированию XXXXXX».
+   - Rule out past trips: an airline mail series («Важная информация о рейсе по бронированию …» followed by «Оставьте отзыв») is a flight that already happened. The upcoming one is the newest order mail with a future date.
 2. **Download attachments** with `google-workspace/scripts/gmail_attachments.py` and read the PDFs via read_file. Primary source = airline's itinerary receipt (fare name, seat selection, baggage, PNR, ticket no.), not the agency HTML.
 3. **Verify the schedule before giving times.** Ticket times are fixed at purchase; airlines move flights by season/weekday.
    - FlightAware page parsed via curl — see `references/schedule-verification.md`.
@@ -21,7 +23,16 @@ Class: someone (Василий or a relative/близкий) flies; find the tic
    - Do NOT tell the passenger "быть в аэропорту в X" until the time is verified — do this check BEFORE drafting the forwardable message, not after.
 4. **Check-in / printing rules** — from the airline's official page, per departure airport (Pobeda: `references/pobeda-checkin.md`). Decide from fare: no seat selected → no online check-in → desk check-in, boarding pass printed at the desk, nothing to print at home.
 5. **Arrival-at-airport time** = desk opening time per airline rules (not the agency's generic "за 3 часа на международные") minus ~30 min buffer for entrance screening.
-6. **Deliver**: ready-to-forward message + `MEDIA:` ticket PDF. Writing to the passenger directly (Telegram/email) only after the user's OK on the text.
+6. **Report the found ticket immediately**, before any slow step (browser, booking site, schedule check): agency + airline, flight, date/time, passengers + ticket nos., PNR, fare, baggage included or not. The user waits impatiently during long tool chains, so give the facts first and do the deeper step after.
+7. **Add-ons (багаж, место) / «в личном кабинете нет заказа»** — see § Managing the booking below.
+8. **Deliver**: ready-to-forward message + `MEDIA:` ticket PDF. Writing to the passenger directly (Telegram/email) only after the user's OK on the text.
+
+## Managing the booking (багаж, доплаты, «не вижу заказ»)
+
+- Always name WHERE the ticket was bought: agency (Туту, OneTwoTrip…) vs the airline site. The user usually doesn't remember, and that decides where the order is visible.
+- Agency-bought tickets typically don't show in the airline's account login (it lists orders made on the airline site). Send the user to the airline's «Управление бронированием», which needs no login: PNR (or ticket no.) + surname in Latin exactly as on the ticket. The fallback is the agency account (Заказы → order no.) under the email the order went to.
+- Don't quote a baggage price from memory: it's dynamic per flight/date. Either read it in manage-booking or say it wasn't checked.
+- Give the steps as a numbered list with the exact PNR / surname / ticket no. already filled in, ready to copy.
 
 ## Arrival day: «прилетел?» / встреча пассажира
 

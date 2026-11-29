@@ -27,6 +27,13 @@ RULES = [
                  "OR payee LIKE '%МАГНИТ%'"),
     ("Одежда", "category='Одежда и аксессуары'"),
     ("Дом", "category='Все для дома' AND payee LIKE '%MASTERKOM%'"),
+    # Василий 28.11: Tutu=билеты, Клаустрофобия=квест, NETMONET/GAZPROM-АЗС=кафе,
+    # RUNCHARGE/PLATFORM/VMA=аренда пауэрбанка, GamerPay=учёба (2sub movie)
+    ("Путешествия", "payee LIKE 'Tutu%'"),
+    ("Отдых и развлечения", "payee LIKE '%Клаустрофобия%'"),
+    ("Кафе и рестораны", "payee LIKE 'NETMONET%' OR payee LIKE 'GAZPROM*5977%'"),
+    ("Пауэрбанк", "payee LIKE '%RUNCHARGE%' OR payee LIKE '%5815*PLATFORM%' OR payee LIKE '%\"VMA\"%'"),
+    ("Образование", "payee LIKE 'GamerPay%'"),
     # Корона: 02.09 = Лиме на одежду (Семья); транзиты помечаем комментарием (Переводы = исключено)
     ("Семья", "payee LIKE 'KORONAPAY%' AND date='2026-09-02'"),
     # ручные (source='manual' в recategorize пропускаются) — фиксированные со слов Василия
