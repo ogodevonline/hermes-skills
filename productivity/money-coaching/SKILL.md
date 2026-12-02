@@ -53,6 +53,8 @@ version: 1.0.0
 
 Подробный вердикт и пути A/B/C: `references/verdict-2026-09-02.md`.
 
+Переезд в тёплую страну / США, «стабильность и независимость», удалённый доход — логика ответа и проверенные факты: `references/relocation-and-remote-income.md`.
+
 ## Procedure
 
 1. Проверить `~/.smtm/projects/lead-platform/` (или slug по pwd).

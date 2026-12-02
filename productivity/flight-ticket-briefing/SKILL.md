@@ -26,6 +26,7 @@ Class: someone (Василий or a relative/близкий) flies; find the tic
 6. **Report the found ticket immediately**, before any slow step (browser, booking site, schedule check): agency + airline, flight, date/time, passengers + ticket nos., PNR, fare, baggage included or not. The user waits impatiently during long tool chains, so give the facts first and do the deeper step after.
 7. **Add-ons (багаж, место) / «в личном кабинете нет заказа»** — see § Managing the booking below.
 8. **Deliver**: ready-to-forward message + `MEDIA:` ticket PDF. Writing to the passenger directly (Telegram/email) only after the user's OK on the text.
+   - Agencies (Туту) attach one itinerary receipt PER PASSENGER with hash filenames (`receipt_<hash>.pdf`) — read each to map passenger → file before sending; when one traveller needs "her ticket", send only her PDF and say she has her own e-ticket no. and can fly alone on the shared PNR.
 
 ## Managing the booking (багаж, доплаты, «не вижу заказ»)
 
