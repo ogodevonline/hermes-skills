@@ -225,6 +225,14 @@ These tools already work. If they fail, THEN write targeted code for the specifi
 
 See `references/olx-uz.md` for current selectors and structure.
 
+### Detail pages — what actually works (Dec 2026)
+
+- Plain curl/httpx on `/d/obyavlenie/...` → **403 CloudFront**. Hermes venv also lacks trafilatura. Don't write httpx scripts for detail pages.
+- `~/.cargo/bin/web-tools extract <urls...> --parallel 10 --timeout 25` → title with price + params (комнаты, этаж, мебель, комиссия), sometimes phone; **description comes back empty** (JS).
+- Description text → `curl -s "https://r.jina.ai/<detail_url>"`, then take the block after `### Описание`.
+- On-site keyword search: `https://www.olx.uz/nedvizhimost/nukus/q-<query>/` (via Jina).
+- 1-month rentals in Nukus: no such category. Long-term owners expect 6+ months; better candidates are `posutochno_pochasovo/kvartira/nukus/` owners (ask for a monthly price) and listings saying «не менее N дней».
+
 ## Pitfalls
 
 - **Цикл по страницам — проверять отступ `_fetch()`.** Python async-код с циклами страдает багом индентации: `for page in range(1, max_pages + 1):` с логированием *внутри*, а `html = await self._fetch(url)` — на том же отступе, что и `for` (снаружи цикла). Симптом: в логах все "page N/5" в одну миллисекунду, HTTP-запрос только один (последний). Фикс: переместить `await self._fetch(url)` и весь блок обработки *внутрь* цикла `for page`.

@@ -2,7 +2,7 @@
 name: audio-transcription
 version: "1.0.0"
 author: Hermes Agent
-description: Транскрибация аудио/видео через Kilo (voxtral/gpt-audio).
+description: "Транскрибация аудио/видео/рилов: Kilo, fallback whisper."
 platforms: [linux]
 metadata:
   hermes:
@@ -61,6 +61,11 @@ python3 ~/.hermes/scripts/transcribe_audio.py <file> [--model MODEL] [--lang LAN
 - Локальный faster-whisper в ~/.hermes/venvs/whisper существует, но медленнее и хуже слышит речь поверх музыки — Kilo-модели точнее.
 - Модель может добавить в скобках эмоции («(crying)») — при verbatim-задаче просили «только текст», но лёгкие ремарки допустимы, не считать ошибкой.
 - На аудио с музыкой/шумом ВАЖНО НЕ обрезать «тихие» куски самому — модель слышит речь поверх музыки лучше VAD-фильтров.
+
+- ⚠️ Если скрипт падает `HTTP Error 404` (модели сняты со шлюза Kilo) — не чинить на ходу, сразу fallback на локальный whisper:
+  `ffmpeg -i in.mp4 -ar 16000 -ac 1 in.wav` → `~/.hermes/venvs/whisper/bin/python -c "from faster_whisper import WhisperModel; m=WhisperModel('small',device='cpu',compute_type='int8'); s,_=m.transcribe('in.wav',language='ru'); print(' '.join(x.text for x in s))"` (рил ~1 мин ≈ 1–2 мин на CPU).
+- Рилы Instagram: `~/.local/bin/yt-dlp --no-update -o reel.mp4 <url>` качает без логина; кадры для контекста — `ffmpeg -vf "fps=1/4,scale=360:-1,tile=4x2" -frames:v 1 frames.jpg`. Если yt-dlp отвечает «empty media response» (пост за логин-стеной) — хотя бы подпись автора: `curl -s https://r.jina.ai/<reel url>` (в Title — ник автора и полный текст подписи); пользователю честно сказать, что видео не смотрел, разбор только по подписи.
+- Рил без речи (ИИ-сценка с субтитрами/музыкой) — транскрипт может прийти пустым: смотреть кадры-сетку, текст сцены часто в субтитрах.
 
 ## Verification
 
