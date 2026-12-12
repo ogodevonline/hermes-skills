@@ -41,7 +41,15 @@ Class: someone (Василий or a relative/близкий) flies; find the tic
 2. Then the practical timeline from wheels-on: international arrival (from Uzbekistan etc.) = bus from remote stand (Pobeda often) → passport control (the long part) → baggage → customs green channel → meeting hall. Typical exit 30–60 min after landing. «Прибыл» on the board means only landed.
 3. Vnukovo: arrivals hall is terminal A, floor 1, international zone has its own exit; confirm terminal on the live board (vnukovo.ru) — sources disagree (some old ones mention terminal B for Central Asia).
 4. Passenger's phone/roaming often doesn't work: advise standing at the international arrivals exit, pre-sending a «жду у выхода» message for when she catches Wi-Fi; offer to send it only after the user OKs the text.
-5. Heavy luggage → suggest taxi over metro transfers; Aeroexpress Vnukovo→Kievsky is direct, the pain is transfers after it. Don't quote Aeroexpress prices/schedule without checking.
+5. Heavy luggage → suggest taxi over metro transfers. Kievsky↔Vnukovo is no longer Aeroexpress: ЦППК suburban trains, ~33 min, roughly hourly ~07:00–23:00 to the airport (last back ~23:15), arrive under terminal A; after that only metro («Аэропорт Внуково», entrances till 01:00), night bus н11, taxi. Check the exact train in Яндекс Расписания before quoting.
+
+## Departure night: «рейс перенесли / во сколько посадка, не хочу опоздать»
+
+1. `TZ=Europe/Moscow date` + Gmail `in:anywhere newer_than:1d` from the airline/agency: the retime mail carries the new departure and arrival times — quote them with the mail's timestamp.
+2. Compute desk close and boarding close from the airline rules (Pobeda: `references/pobeda-checkin.md` § Delayed) — both from the new time and from the ticket time; recommend the earlier.
+3. Ask the one thing that changes the advice: bag already dropped? passport control passed? Not passed → go now, eat after (night queues on international flights).
+4. Offer nothing more — set a one-shot Telegram reminder «к гейту» ~5 min before the conservative gate time (cron no_agent, MSK) and say it's set. He may be drinking/eating: keep the reply to times + one action.
+5. Same-day plans built around the flight (outings, taxi to the airport) — any move of departure time → update the Telegram reminders and Calendar events in place.
 
 ## Travel history / days abroad
 
