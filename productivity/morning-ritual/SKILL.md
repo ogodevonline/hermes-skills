@@ -7,6 +7,8 @@ requires: [google-workspace, obsidian]
 
 # Morning Ritual v5 — Живой диалог, источник = Google Tasks
 
+**⚠️ С 20.12.2026 — гибкие сверки (Нукус, Asia/Tashkent):** cron morning-briefing `bcc31ca9245b` 08:00, evening-reminder `e1deaa1f548b` 21:00, Weekly `74e8377163da` вс 18:00. Журнал закрытых сверок: `python3 ~/.hermes/scripts/brief_state.py status|mark <YYYY-MM-DD|today|yesterday> <morning|evening|retro>`. Дайджест чата за день: `python3 ~/.hermes/scripts/day_digest.py [YYYY-MM-DD]` (только чат с Hermes). Правила: пропущенный вечер добивается в утреннем брифе и наоборот (можно за несколько дней); «похоже сделано» строится по дайджесту и подтверждается им. Когда он ответил на бриф — закрыть/перенести задачи в Tasks И `brief_state.py mark` за каждый закрытый день. Ретро — воскресенье; пропустил → напоминание пн/вт, после него `mark today retro`. Сверка = 1–2 минуты, ответ номерами.
+
 **⚠️ ЭПОХА 24.09.2026 (вердикт Василия): ВСЁ в Google Tasks — единственный источник истины (`task_display.py` читает Google TODAY/BACKLOG). Чтение: `/usr/bin/python3 ~/.hermes/scripts/brief_data.py` (с PYTHONPATH=/home/hermes/.local/lib/python3.12/site-packages). Запись: `/usr/bin/python3 ~/.hermes/skills/productivity/google-workspace/scripts/tasks_api.py` (add/complete/patch/delete; списки: TODAY `VDhuNDh2enVHY1I3TlBtUQ`, BACKLOG `MDM0ODI5NzY3OTIxMTU4MDMzOTQ6MDow`, HABITS `Y0c3NGFIRThRTnlWNFRpMg`).**
 
 **Назначение (по Василию, 26.08.2026):** утренний бриф — это **небольшой живой диалог**: проверяем задачи на день, вносим правки. Я — ассистент: помогаю выставить приоритеты, не упустить важное, учитываю **локации и время задач**, веду **график Василия**.

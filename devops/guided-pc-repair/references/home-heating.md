@@ -20,6 +20,16 @@ Ask him to photograph the display at the moment the water turns cold — the cod
 5. Split the two: only hot, ГВС knob down to ~40 °C. Water steady warm for 3–4 min → it was overshoot/flow, not scale; interim household rule = «только горячая, температура ручкой на котле, холодную не подмешивать». Still cycling cold without mixing → scaled plate HE → flush (citric acid + new gaskets) or master.
 6. The household will not accept «don't mix cold» as a permanent fix — next real fixes in order: clean the cold-inlet flask filter (cheap, 30 min) → flush plate HE → master lowers min burner power (gas valve, never DIY).
 
+### «Горелка не срабатывает» on hot-tap demand — split by sound first
+Ask ONE observable: open only hot fully and listen.
+- Silence (no fan, no click, no code) → the boiler never sees demand: flow sensor (stuck/dirty turbine, connector off after reassembly) or flow below minimum (flask filter, aerator). Masters go straight to the flow sensor here.
+- Fan + ignition clicks, no flame / F4 → ignition side (electrode, flame sensor, gas) — master only.
+- Ignites, then cuts out and water cools → overshoot/scale (section above).
+
+### While the master has the boiler open / after he finishes
+- Rust + white crust on the bottom plate under the hydraulics = long-term drip from above (unions, plate-HE block). Ask him, in one message the partner can relay: clean the plate, find the drip source and fit new gaskets on every union, rinse the flask filter, check whether water reached the gas valve/board, price for all of it.
+- Acceptance test before he leaves: only hot, full → hot in 10–20 s; repeat open/close 3–4×; then low flow with cold mixed (his real shower habit); no drips under the boiler; radiators heat. Ask what part was replaced (see the old one), total price, warranty.
+
 ### Gelios error codes (manual §6.2)
 F1 перегрев (radiator valves open? reset) · F2 датчик ГВС (master) · F4 нет пламени (gas cock, reset) · F5 дымоход/вентилятор (master) · F7 < 0.8 бар (top up) · F8 < 165 В (stabilizer) · F15 давление высокое (close fill valve, bleed) · F16 забит пластинчатый ТО (flush). Knob ranges: ГВС 35–64 °C, отопление 30–80 °C.
 
