@@ -35,7 +35,7 @@ metadata:
 3. **Сид платформы ДО первого старта app**: `dk.sh docker compose run --rm --no-deps app python scripts/seed_platform.py`
    — тенант `platform` должен быть ПЕРВЫМ в БД (`ensure_super_admin` привязывает супер-админа к первому тенанту). Если уже есть чужой тенант — `DROP SCHEMA public CASCADE; CREATE SCHEMA public;` и пересидить.
 4. `dk.sh docker compose up -d app bots`
-5. HTTPS: прод — фикс-домен `https://24ghost.online` через контейнер caddy (с 12.09), `WEBAPP_URL`/`SITE_BASE_URL` в .env постоянные — при рутинном деплое трогать НЕ нужно. `cloudflared tunnel --url http://localhost:8000 --no-autoupdate` — только ad-hoc dev/демо-стенд
+5. HTTPS: прод — фикс-домен через контейнер caddy; актуальный домен брать из `.env` (`grep -E '^(WEBAPP_URL|SITE_BASE_URL)=' .env`), не из памяти: домен менялся, и старый отдаёт SSL-ошибку (curl exit 35, `000`) при живом проде. При рутинном деплое .env трогать НЕ нужно. `cloudflared tunnel --url http://localhost:8000 --no-autoupdate` — только ad-hoc dev/демо-стенд
 6. Проверка: `/health`, `/`, `/quiz`, `/web/`, `/s/<slug>`, `/api/public/platform-bot`
 
 Полный набор команд и .env-нюансы: `references/deploy-vdska.md`.
@@ -143,8 +143,16 @@ platform (проставлять при смене ботов/сбросе БД,
   создания — read-back `gh issue view <N> --json number,title,state,url`. Шаблон тела,
   метки и разбор формулировок — `references/backlog-issues.md`.
 
+## Рассказать про бота потенциальному клиенту (врач, салон и т. п.)
+«Сначала подумай, чтобы хуйни ему не кидать» — текст человеку идёт только после проверки живого состояния и ОК владельца.
+1. Прочитать чат с человеком (userbot, `telegram-account-bridge`): что именно он спросил.
+2. Уточнить, какой демо-бот показывали. Демо-тенанты живут в `config/tenants/<slug>.toml` (услуги, цены, язык, `client_bot_username`), а НЕ в таблице `tenants` прод-БД (там только `platform`); список поллеров — `docker logs lead-platform-bots-1 | grep -oE 'poller: registry_[a-z0-9_-]+' | sort -u`. Стоматологических демо несколько (`demo`, `demo-clinic`) — не угадывать.
+3. Проверить, что обещанное работает сейчас: ошибки ботов за 48ч без шума Max (`docker logs --since 48h lead-platform-bots-1 | grep -v max | grep -iE 'error|exception'`), ИИ — строка `ИИ-агент упал` и проба ключа из `.env` именно `POST .../chat/completions` (`GET /models` отвечает 200 и с невалидным ключом, ничего не доказывает). Владелец больше не пользуется Kilo: 401 от `api.kilo.ai` лечится не новым Kilo-ключом, а сменой провайдера. Код не менять: секция `[llm]` в `config/common.toml` (`api_key`, `model`, `model_smart`, `chat_url`, `embed_url`, `stt_url`, `embed_model`, `stt_model`; маппинг в `src/core/appconfig.py`) принимает любой OpenAI-совместимый API; нужны chat + embeddings + STT. Провайдера и ключ выбирает и кладёт владелец (не в чат); подписку Claude Hermes для бэкенда не предлагать.
+4. Черновик только из проверенных функций: сломанное (например, ИИ-ответы) не обещать; цены и условия брать только с лендинга / `GET /api/public/plan-prices` (цифры тарифов в этом навыке — история, они менялись), своих цен/пилотов не придумывать. Показать владельцу черновик + найденные поломки + план проверки; отправка и правка прод-.env (замена ключа + рестарт bots) — по его команде.
+5. Презентация клиенту: посыл «не бот, а готовая система», все смыслы (боль, расчёт потерь, тарифы, как начать) из главной лендинга, настоящие скриншоты демо-тенанта (вход без Telegram, админка в корне `/schedule` а не `/web/schedule`, RU через localStorage) — `references/client-deck.md`. Перед показом владельцу — аудит содержания из того же файла (служебные пометки, валюты, заглушки ИИ, язык); вывод субагента без аудита не отдавать.
+
 ## Verification
-- `curl /health` → 200; `/`, `/quiz`, `/web/`, `/s/city-dental` через `https://24ghost.online` → 200
+- `curl /health` → 200; `/`, `/quiz`, `/web/`, `/s/city-dental` через домен из `SITE_BASE_URL` → 200
 - БД: тенант `platform` id=1, супер-админ (350262645) в нём; лид после викторины → NEW; после pay-test → PAID + Payment(provider=test)
 - Боты в polling: `dk.sh docker logs lead-platform-bots-1` → «Run polling for bot @lead_worker_demo_bot» (имена ботов с 01.09: worker=@lead_worker_demo_bot, client=@lead_client_demo_bot — без «рашида»)
 - Путь лида через визитку (проверен 01.09): `/quiz` проходится полностью (10 шагов: 7 вопросов → 2 апселла → оплата) → лид NEW + событие `quiz_finished` → финал БЕЗ «Готово»/«готовим платформу» → после pay-test: «Доступ открыт» + кнопка «🚀 Открыть админку» (`t.me/<worker>?start=lead_<id>`). Уведомление супер-админу человекочитаемое (Сфера/Вариант/Город/Услуги/Контакт). Живой шаг (бот отвечает, `telegram_id` привязывается первому открывшему deep link, лид получает User(ADMIN) + кнопки) — на телефоне; username-проверки нет (f64b9ea).
