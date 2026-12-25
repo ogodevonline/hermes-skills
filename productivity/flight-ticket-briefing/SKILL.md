@@ -51,6 +51,24 @@ Class: someone (Василий or a relative/близкий) flies; find the tic
 4. Offer nothing more — set a one-shot Telegram reminder «к гейту» ~5 min before the conservative gate time (cron no_agent, MSK) and say it's set. He may be drinking/eating: keep the reply to times + one action.
 5. Same-day plans built around the flight (outings, taxi to the airport) — any move of departure time → update the Telegram reminders and Calendar events in place.
 
+## Someone else's itinerary screenshot → памятка пассажиру
+
+Screenshot from a booking app (often Chinese: Trip/Ctrip, 航班 = flight, 值机柜台 = check-in desk, 预订号 = PNR, 航班延误/计XX到达 = delayed, expected arrival XX, T2/T3 = terminal).
+
+1. Read every field per leg: flight no., date, local dep/arr times, airports + terminals, desks, PNR, delay/change notices. Note same-day round trips explicitly.
+2. Time question («местное или нет?»): first line «всё время на билете местное». Check the offset by arithmetic (dep + duration = arr ⇒ same zone), then give the conversion to the user's city (Нукус UTC+5) per leg, labelled.
+3. Entry formalities of the arrival country from the official source (Malaysia: MDAC online within 3 days before arrival, imigresen-online.imi.gov.my/mdac/main). If the passenger says «заполню на месте», answer: officially before arrival; in practice possible on the phone in the arrival hall/kiosks but slow and risks queues — recommend doing it now.
+4. **Before any visa or route advice, ask two things: citizenship and purpose of the trip** (visit the city vs fly back the same day: visa run / reset of visa-free days). A same-day return on two separate PNRs is usually a visa run: the passenger does not go to the city, so train/city tips are noise and the real question is airside transfer. Rules and per-country facts: `references/transit-and-entry.md`.
+   - Going to the city: airport → city transport from the operator site (KL: KLIA Ekspres klia2 → KL Sentral 33 min) and the return deadline: airline desk close (AirAsia international = 1 h, boarding close 20 min) → latest arrival at airport → latest departure from the city.
+   - Staying airside: decide by baggage (hand luggage only → International Transfer, never the Arrival hall; checked bag on separate PNRs → immigration + entry card + re-check-in) and get the 2nd-leg boarding pass by online check-in now.
+5. Visa claims only after the citizenship is known and checked against the official bilateral source; never write a generic «проверь, что виза многократная»: a visa-free passenger reads it as a scare and it was wrong. State the visa-free limit (days per entry and per 180 days) instead.
+6. Send to the passenger as **ONE message, numbered chronological steps** (1️⃣ сейчас: карта прибытия → 2️⃣ вылет → 3️⃣ прилёт + дорога → 4️⃣ когда выезжать обратно → 5️⃣ обратный вылет → 6️⃣ прилёт), bold for times/flight/terminal, emoji per line, Telethon `parse_mode="md"`, `link_preview=False`. Several fragmented messages were rejected as confusing; a memo is not casual chat.
+
+7. **Passenger who is not travel-savvy («ей нужно всё разжёвывать»):** no airport jargon («транзитная зона», International Transfer, airside) and no branching by baggage. Steps in plain words: «выходишь из самолёта → сама никуда не иди → покажи сообщение ниже работнику аэропорта/авиакомпании → делай, как скажут», plus «быть у выхода к HH:MM» and «если сайт анкеты не открывается, ничего страшного». Then a SEPARATE second message, an English card for staff («Hello! I am in transit. My next flight: <airline> <no.> to <city>, today at <time>. Booking number: <PNR>. Please show me where to go.») so she can show it from the phone without scrolling. Staff route her correctly whether she must stay airside or clear immigration, so she never has to understand the airport layout. Send the memo only after the user's OK on the text, even when departure is close: say the deadline and ask, don't send silently.
+8. **Entry-form error screenshots** (MDAC alert «Please enter Date of Arrival»): translate the alert, say which field is empty, give the values for every likely field (arrival/departure date, mode AIR, flight no., last port, address «Transit Only <next flight>, <terminal>»), and compare the screenshot clock (passenger's local time) with boarding close: if boarding is near, «бросай анкету, иди на посадку» first.
+
+Already-sent memo turned out wrong (wrong scenario, wrong visa line): edit the same message by id (`edit_message`, replacing only the wrong line after asserting it is present) or delete + resend one corrected memo; never add a correction as a second message.
+
 ## Travel history / days abroad
 
 For «сколько ещё можно отсутствовать», «даты выездов за год» (ВНЖ 6-month rule, annual notification): reconstruct legs from mail and compute against the law — `references/travel-history-from-mail.md`. Give the number with its assumption («если с января по июнь не выезжала») and a safe margin, never a bare figure.

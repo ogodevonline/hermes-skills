@@ -5,9 +5,9 @@ description: Создание дешевых напоминаний в Telegram 
 
 # Cheap Telegram Reminders
 
-Единый Python-скрипт `reminders.py` для всех напоминаний. **Задачи** читаются из
-Google Tasks, **привычки** и **периодика** — из SQLite (`tasks.db`). Запускается
-cron'ом каждый час.
+Единый Python-скрипт `reminders.py` для всех напоминаний. **Задачи** и **привычки** читаются из
+Google Tasks (списки ⛅ TODAY и 🌱 HABITS). Разделы про SQLite (`habits`, `periodic`, `t` CLI) ниже — наследие, `tasks.db` больше нет.
+Запускается cron'ом каждый час.
 
 ## Архитектура
 
@@ -42,10 +42,11 @@ OAuth не пишется свой — импортируется `get_service()
 - Пример notes: `reminder:18:00` / `local:#229 reminder:18:00`.
 - Задача без `reminder:HH:MM` в notes time-напоминание НЕ даёт (не спамит).
 
-### 2️⃣ Привычки (`habits` table, SQLite — не трогаем, ведёт другой агент)
-- Колонки: `time` (ЧЧ:ММ), `weekdays` (дни через запятую, или пусто — каждый день)
-- Срабатывает если `time = сейчас` и день подходит
-- Управляются через `t habit-add / t habits / t habit-done`
+### 2️⃣ Привычки (Google Tasks, список «🌱 HABITS», `check_habits()`)
+- Открытые карточки с `due` = сегодня. Время в заголовке (`🕗 18:30 · ...`) срабатывает в запуск HH:00 этого часа; «каждый час» в заголовке = каждый час в окне `HOURLY_WINDOW` (08–22).
+- Карточки — повторяющиеся задачи, заведённые в приложении Google Tasks; старый мост gtsync (SQLite `tasks.db`) мёртв.
+- **«Убери напоминание X»:** удаление карточки через `tasks_api.py delete` не помогает: Google сразу создаёт следующий экземпляр повтора (серию API не видит). Добавить основу слова в `MUTED_RE` в `reminders.py` (пропуск до любой отправки), проверить тестом с подменой `get_service`/`fetch_open_tasks` и `HOURLY_WINDOW=(0,23)`, а владельцу сказать удалить серию в приложении («Удалить → все повторения»).
+- Вызов кроном: Hermes-джоб `reminders-hourly` → `~/.hermes/scripts/reminders_hourly.sh` → `reminders.py --stdout`.
 
 ### 3️⃣ Периодика (`periodic` table, SQLite — не трогаем, ведёт другой агент)
 - Колонки: `every` (1h), `start_time` (08:00), `end_time` (22:00), `last_sent_hour`

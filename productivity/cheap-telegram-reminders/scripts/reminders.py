@@ -131,6 +131,9 @@ HABITS_LIST_ID = "Y0c3NGFIRThRTnlWNFRpMg"  # 🌱 HABITS
 TIME_RE = re.compile(r"(\d{1,2}):(\d{2})")
 HOURLY_RE = re.compile(r"каждый час", re.IGNORECASE)
 HOURLY_WINDOW = (8, 22)
+# Отключено владельцем 24.12.2026: повторяющаяся карточка в Google Tasks
+# пересоздаётся при удалении через API, поэтому глушим здесь.
+MUTED_RE = re.compile(r"приседани", re.IGNORECASE)
 
 
 def check_habits():
@@ -151,6 +154,8 @@ def check_habits():
         if (t.get("due") or "")[:10] != today_str:
             continue
         title = (t.get("title") or "").strip()
+        if MUTED_RE.search(title):
+            continue
         if HOURLY_RE.search(title):
             if HOURLY_WINDOW[0] <= now.hour <= HOURLY_WINDOW[1]:
                 messages.append(f"🔄 {title}")
