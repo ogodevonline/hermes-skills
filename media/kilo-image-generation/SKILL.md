@@ -63,6 +63,8 @@ description: Use when generating images via KiloCode gateway (no fal).
 
 ## Подводные камни
 
+- Ключ Kilo может быть мёртв (401 `INVALID_TOKEN`, дек. 2026) одновременно с пустым fal: тогда один диагностический вызов и сразу сказать владельцу (пополнить fal или новый ключ Kilo); в `.env` других image-ключей нет (DeepSeek картинки не рисует). Запасной путь для иллюстраций с людьми: unDraw SVG (`balazser/undraw-svg-collection`) + Twemoji через chromium.
+
 - Свой python без PIL — склейка листов только через HTML + chromium headless:
   `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome --headless=new --no-sandbox
   --disable-gpu --screenshot=out.png --window-size=W,H file:///page.html`.

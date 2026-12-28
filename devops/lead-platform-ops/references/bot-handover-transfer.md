@@ -27,8 +27,27 @@ UPDATE users SET telegram_id=<NEW_ID> WHERE id=1;                        -- OWNE
 UPDATE tenants SET settings=jsonb_set(settings,'{owner_chat_id}','<NEW_ID>') WHERE id=1;
 DELETE FROM chat_bot_bindings WHERE chat_id=<OLD_TEST_CHAT>;             -- отвязать чат Василия
 ```
+Рабочий способ исполнения на vdska (inline `-c` ломает JSON-кавычки вроде `'["admin"]'`, а `< file` через dk.sh в контейнер не доходит):
+```bash
+D=~/.hermes/scripts/dk.sh
+$D docker exec lead-platform-db-1 pg_dump -U booking -d lp_demo_<slug> > ~/backups/lp_demo_<slug>-pre-owner.sql
+$D docker cp owner.sql lead-platform-db-1:/tmp/owner.sql
+$D docker exec lead-platform-db-1 psql -U booking -d lp_demo_<slug> -v ON_ERROR_STOP=1 -f /tmp/owner.sql
+```
+В `owner.sql`: BEGIN; UPDATE users SET telegram_id=<NEW_ID>, worker_bot_started=false WHERE id=1 AND telegram_id=<OLD_ID>; INSERT старого владельца (Василия) как ADMIN (`roles='["admin"]'`, `role='ADMIN'`, NOT NULL-булевы + `created_at/updated_at=now()`); COMMIT; SELECT users для read-back. Если `owner_chat_id` в settings ещё пуст, не ставить: первый plain /start нового владельца в рабочем боте сам пишет его (`handlers/owner_chat.py::_record_owner`).
+
 Хвосты старого id искать в: `users`, `leads`, `login_tokens`, `demo_visitors`,
 `blocked_persons`, `chat_bot_bindings` (одним SELECT count по каждой).
+
+## Подготовить кабинет к первому входу клиента («зашёл, а там уже всё готово»)
+Владелец хочет, чтобы приглашённый врач/мастер видел заполненную систему, а не пустые поля. Всё в базе `lp_demo_<slug>`, одним SQL-файлом тем же способом (pg_dump-бэкап → `docker cp` → `psql -f`, read-back SELECT в конце):
+- **Цены** (`positions.price`, целые сумы в валюте `currency`): условные по нижней границе рынка его города из проверяемого источника (агрегатор цен, прайс клиники на Яндекс Картах), в `description` пометка «цена от / ориентировочная»; источники назвать владельцу.
+- **Инструкция ИИ следом за ценами:** `settings->agent_instructions->ai_admin` может запрещать называть цифры (пока цен не было) — править `jsonb_set(settings,'{agent_instructions,ai_admin}', to_jsonb(replace(...)))`, иначе помощник дальше молчит о ценах.
+- **Фото:** `positions.photo_url`, `specialists.photo_url` + `bio`, `tenants.site->photos` принимают внешний URL. Рабочие бесплатные источники: Pexels `https://images.pexels.com/photos/<id>/pexels-photo-<id>.jpeg?auto=compress&cs=tinysrgb&w=800` (id из страницы pexels.com/photo/...-<id>/), StockSnap `cdn.stocksnap.io/img-thumbs/960w/<ID>.jpg` (curl только с `-A Mozilla/5.0`). Каждое скачать и проверить vision (контакт-лист). Фото специалиста — чужое лицо не выдавать за врача: брать снимок, где лицо скрыто (маска), до его собственного фото.
+- Адрес/телефон не выдумывать; график, поставленный наугад, назвать в сопроводительном сообщении.
+- Тестовые записи с выдуманными пациентами — только по ОК владельца. Имя пациента само говорит, что он ненастоящий: `Тестовый пациент N (можно удалить)`, и в сопроводительном сообщении строка «в расписании N тестовых, отмени или потренируйся». Рецепт: `users` CLIENT с ОТРИЦАТЕЛЬНЫМ `telegram_id` (-900001…; колонка NOT NULL, а код не шлёт уведомления/напоминания на `telegram_id <= 0`), `sms_notify=false`, без телефона; `appointments` (client_user_id, position_id, specialist_id, start_at, end_at = start + `positions.duration_minutes`, status `CONFIRMED`, source `admin`, tenant_id) на ближайшие рабочие дни в его графике, время литералом с поясом тенанта (`timestamptz '2026-12-28 10:00+05'`); read-back `start_at AT TIME ZONE '<tz>'`.
+- Незнакомых клиентов в `users` (role CLIENT) показать владельцу до отправки ссылок.
+- Мини-апп записи открывается только в Telegram (`/book/<slug>` в браузере = карточка «Записаться в Telegram»): результат глазами пациента просить проверить владельца с телефона.
 
 ## BotFather-трансфер самих ботов
 1. Получатель ОБЯЗАНА сначала нажать /start обоим ботам — BotFather требует
