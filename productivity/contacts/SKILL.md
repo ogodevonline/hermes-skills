@@ -6,7 +6,7 @@ version: 1.0
 
 # Contacts
 
-Система хранения контактов в Obsidian. База лежит в `~/hermes-vault/контакты/`.
+Система хранения контактов в Obsidian. База лежит в `~/hermes-vault/Areas/Contacts/people/` (папки `контакты/` нет, старый путь). Формат файла: как `рашид-стоматолог.md` (frontmatter node_type/status/created/updated/groups, **Telegram:** @username).
 
 Структура:
 ```

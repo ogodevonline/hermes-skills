@@ -120,6 +120,13 @@ cronjob(action="create", name="lunch-reminder", schedule="30 13 * * *",
 - Не нужно никакой логики, фильтрации, AI
 - Противоположность: если нужно сгенерировать что-то (дайджест, сводку) — используй LLM-driven cronjob или on-demand навык
 
+## Ежегодное напоминание (день рождения, годовщина)
+
+1. Скрипт `~/.hermes/scripts/bday_<имя>.sh` с одним `echo` (кто, как связаться: @username), прогнать `bash` руками.
+2. `cronjob(action="create", no_agent=true, script="bday_<имя>.sh", schedule="0 9 <день> <месяц> *", timezone="Asia/Tashkent", deliver="telegram:350262645")`: cron-выражение с днём и месяцем повторяется каждый год само, а `timezone` избавляет от пересчёта в МСК. Проверить `next_run_at` в ответе.
+3. Событие в Календаре svaaugust на ближайшую дату (`google_api.py --account svaaugust calendar create` с явным `+05:00`). Этот CLI повторений не ставит, поэтому сказать владельцу: ежегодно держит Telegram, календарь только на ближайший год.
+4. Дату ДР записать в карточку `~/hermes-vault/Areas/Contacts/people/<имя>.md`. Если дата выведена из «поздравь сегодня», а не названа явно, сказать об этом в отчёте.
+
 ## Pitfalls
 
 1. **Timezone!** — скрипт форсирует `Europe/Moscow` через `os.environ['TZ'] + time.tzset()`. Все времена (reminder в notes, habits time) должны быть в МСК.
