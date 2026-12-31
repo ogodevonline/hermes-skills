@@ -1,6 +1,6 @@
 ---
 name: guided-pc-repair
-description: Use when guiding Vasily through PC or home-appliance fixes.
+description: Use when guiding Vasily through device or appliance fixes.
 version: 1.0.0
 author: hermes
 license: MIT
@@ -11,7 +11,7 @@ metadata:
 ---
 
 ## When to Use
-User fixes a laptop/PC or a household device (gas boiler, radiators, plumbing) by hand and sends photos; I direct each action.
+User fixes a laptop/PC, a phone/tablet setting or app problem (e.g. an app blocked on a kid's tablet), or a household device (gas boiler, radiators, plumbing) by hand and sends photos; I direct each action.
 
 # Guided repair (user does the hands, I read photos)
 
@@ -20,6 +20,11 @@ Class: remote, step-by-step troubleshooting of a physical machine or appliance (
 ## Always-on rules (user preferences)
 - ONE step per message. Format: 1–2 lines of what the last photo shows → `**Шаг N:**` one action (commands in one code block) → what to photograph/report back. Never dump the whole plan — the user explicitly hates «простыня».
 - This holds from the FIRST message of a hands-on thread, including «дай инструкцию / как устроено» answers: send the manual/HTML via MEDIA with ≤ 5 lines of pointers, then switch to single steps. Long cause tables + code lists + procedures in chat end with «иди более мелкими шагами»; the depth belongs in the file, not the chat.
+- Phones/tablets and app errors are the same class: the first reply after his photo is ONE step, not a ranked list of «Вариант 1/2/3» with sub-steps. A multi-option menu there got «инструкции тупые, не поочерёдные» after two options failed. Give the cheapest decisive step (e.g. open the same service in the browser to split app/account vs network), then wait for the photo.
+- Only name buttons/icons visible on his LAST photo or certain to exist on that screen. An error screen often hides the app's own menu (no avatar on a full-screen block), so route through the system Settings or another app instead of «tap the avatar». Unknown device model → ask for a photo of Settings → О планшете/телефоне before menu paths, since kid-tablet launchers and vendor skins rename sections.
+- Kid tablet under a Google child account (Family Link): «YouTube is not available in this region» in the app + Chrome «Ask your parent» = supervised account, not the network. On the tablet, Settings → Accounts answers «Эта настройка не поддерживается в вашем аккаунте», so removal goes through the PARENT's phone (Family Link → ребёнок → Устройства → сброс и удаление данных). A child under 13 cannot be converted to adult. Don't offer the parent's own account on the kid device (rejected: the child must not see Lima's content); offer a separate new account just for the tablet + YouTube «Безопасный режим». When he creates that account on the tablet, warn BEFORE the birthday screen: enter the adult owner's date (his own), never the child's, because a child's date makes Google create another supervised account and the block returns; if he asks for the child's data (name spelling, birthday), take it from `~/hermes-vault/Areas/Contacts/people/` but still say not to use it in that form.
+- On a supervised tablet even «Add account» shows «You'll need a parent's help», so an adult account can't be created there; the path that works is: create the adult account on HIS phone (accounts.google.com/signup, his birthday) → sign it in on the tablet via parent approval or after a Family Link reset. Once YouTube works, Aylin's feed should be educational for age 3 in Uzbek + Russian + English (e.g. Aqlvoy, Bek va Lola / Синий трактор, Малышарики / Super Simple Songs, Numberblocks) + Restricted Mode; he rejected «просто мультики». Shorts are shaped by the same signals (subscriptions, watch seconds, «Не интересует» / «Не рекомендовать канал»), so tell him to scroll them WITH her for the first days; the hard brake is Settings → Time management → Shorts feed limit (can be 0), but say plainly that on an adult account the limit prompt is dismissable — a non-dismissable limit exists only for supervised accounts.
+- Settings shown in a language other than his chat (English UI on a kid tablet) → don't describe a menu path; tell him to tap the Settings search field and type the English keyword (`accounts`), since section names and order differ per vendor skin.
 - Each step asks for exactly one observable (a number, «пламя горит?», «вода горячая?») — two-question steps get half-answered.
 - Keep a running list of what was ALREADY tried (from his recap or earlier turns) and never re-issue an action from it. Before each step ask: is this new information or a new action? Repeating a tried step = «водишь по кругу», he gets angry. If I made that mistake, admit it in one line and give a genuinely new step.
 - Every step must either change something new or gather a decisive fact (prefer a diagnostic that splits hypotheses: e.g. `list disk` tells «disk visible → bypass setup» vs «not visible → controller/BIOS»).
